@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: online-boutique
+  labels:
+    app: frontend          # Place 1 — labels the Deployment object
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend        # Place 2 — I own pods with this label
+  template:
+    metadata:
+      labels:
+        app: frontend      # Place 3 — stamp on every pod created
+    spec:
+      imagePullSecrets:
+        - name: acr-secret    # K8s Secret holding ACR credentials
+      containers:
+        - name: frontend
+          image: myacr.azurecr.io/frontend:v1  # replace with your ACR
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: frontend-config  # injects all 11 vars at once
+          resources:
+            requests:
+              cpu: "100m"            # 0.1 CPU core minimum
+              memory: "64Mi"
+            limits:
+              cpu: "200m"            # 0.2 CPU core maximum
+              memory: "128Mi"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 10   # wait 10s before first check
+            periodSeconds: 5          # check every 5s
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 15   # give app more time to boot
+            periodSeconds: 10

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: online-boutique
+  labels:
+    app: frontend
+spec:
+  type: ClusterIP           # internal only — Ingress sits in front
+  selector:
+    app: frontend           # find pods with this label
+  ports:
+    - port: 80              # Service listens on 80
+      targetPort: 8080      # forwards to container port 8080
+      protocol: TCP
