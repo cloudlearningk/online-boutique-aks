@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: productcatalogservice
+  namespace: online-boutique
+  labels:
+    app: productcatalogservice
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: productcatalogservice
+  template:
+    metadata:
+      labels:
+        app: productcatalogservice
+    spec:
+      imagePullSecrets:
+        - name: acr-secret
+      containers:
+        - name: productcatalogservice
+          image: productcatalogservice:v1
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3550
+          envFrom:
+            - configMapRef:
+                name: productcatalogservice-config
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "150m"
+              memory: "128Mi"
+          readinessProbe:
+            tcpSocket:
+              port: 3550
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: 3550
+            initialDelaySeconds: 15
+            periodSeconds: 10

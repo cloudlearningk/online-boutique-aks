@@ -19,7 +19,7 @@ spec:
         - name: acr-secret    # K8s Secret holding ACR credentials
       containers:
         - name: frontend
-          image: onlineboutiquekml.azurecr.io/frontend:v1  # replace with your ACR
+          image: frontend:v1  # replace with your ACR
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -28,10 +28,10 @@ spec:
                 name: frontend-config  # injects all 11 vars at once
           resources:
             requests:
-              cpu: "100m"            # 0.1 CPU core minimum
+              cpu: "50m"
               memory: "64Mi"
             limits:
-              cpu: "200m"            # 0.2 CPU core maximum
+              cpu: "150m"
               memory: "128Mi"
           readinessProbe:
             httpGet:

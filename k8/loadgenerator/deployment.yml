@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loadgenerator
+  namespace: online-boutique
+  labels:
+    app: loadgenerator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: loadgenerator
+  template:
+    metadata:
+      labels:
+        app: loadgenerator
+    spec:
+      imagePullSecrets:
+        - name: acr-secret
+      # wait for frontend to be reachable before locust starts
+      initContainers:
+        - name: wait-for-frontend
+          image: busybox:1.36
+          command: ["sh", "-c", "until wget -qO- http://frontend:80/_healthz; do echo waiting for frontend; sleep 2; done"]
+      containers:
+        - name: loadgenerator
+          image: loadgenerator:v1
+          imagePullPolicy: Always
+          envFrom:
+            - configMapRef:
+                name: loadgenerator-config
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "200m"
+              memory: "512Mi"

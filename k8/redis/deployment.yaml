@@ -2,7 +2,9 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: redis-cart
-  namespace: boutique
+  namespace: online-boutique
+  labels:
+    app: redis-cart
 spec:
   replicas: 1
   selector:
@@ -20,8 +22,18 @@ spec:
             - containerPort: 6379
           resources:
             requests:
-              cpu: 100m
-              memory: 128Mi
+              cpu: "50m"
+              memory: "128Mi"
             limits:
-              cpu: 200m
-              memory: 256Mi
+              cpu: "150m"
+              memory: "256Mi"
+          readinessProbe:
+            tcpSocket:
+              port: 6379
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: 6379
+            initialDelaySeconds: 10
+            periodSeconds: 10

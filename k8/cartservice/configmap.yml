@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cartservice-config
+  namespace: online-boutique
+  labels:
+    app: cartservice
+data:
+  REDIS_ADDR: "redis-cart:6379"
+  PORT: "7070"

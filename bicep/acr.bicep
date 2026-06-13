@@ -7,7 +7,7 @@
 param location string = resourceGroup().location
 
 @description('Name of the container registry — must be globally unique, alphanumeric only')
-param acrName string = 'onlineboutiqueacr'
+param acrName string = 'onlineboutiqueacr1'
 
 @description('SKU for the registry')
 @allowed([

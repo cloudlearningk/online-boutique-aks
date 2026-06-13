@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cartservice
+  namespace: online-boutique
+  labels:
+    app: cartservice
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cartservice
+  template:
+    metadata:
+      labels:
+        app: cartservice
+    spec:
+      imagePullSecrets:
+        - name: acr-secret
+      containers:
+        - name: cartservice
+          image: cartservice:v1
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 7070
+          envFrom:
+            - configMapRef:
+                name: cartservice-config
+          resources:
+            requests:
+              cpu: "75m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+          readinessProbe:
+            tcpSocket:
+              port: 7070
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: 7070
+            initialDelaySeconds: 15
+            periodSeconds: 10

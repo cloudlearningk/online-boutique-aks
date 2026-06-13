@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: recommendationservice-config
+  namespace: online-boutique
+  labels:
+    app: recommendationservice
+data:
+  PORT: "8080"
+  PRODUCT_CATALOG_SERVICE_ADDR: "productcatalogservice:3550"
+  DISABLE_TRACING: "1"
+  DISABLE_PROFILER: "1"

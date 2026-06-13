@@ -1,0 +1,249 @@
+global:
+  registry: onlineboutiqueacr1.azurecr.io
+  tag: v1
+  imagePullSecret: acr-secret
+
+redis:
+  image: redis:alpine
+  replicas: 1
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "128Mi"
+    limits:
+      cpu: "150m"
+      memory: "256Mi"
+
+services:
+  frontend:
+    replicas: 1
+    containerPort: 8080
+    service:
+      type: LoadBalancer
+      port: 80
+    probe:
+      http: true
+      path: /
+    resources:
+      requests:
+        cpu: "50m"
+        memory: "64Mi"
+      limits:
+        cpu: "150m"
+        memory: "128Mi"
+    env:
+      PORT: "8080"
+      PRODUCT_CATALOG_SERVICE_ADDR: "productcatalogservice:3550"
+      CURRENCY_SERVICE_ADDR: "currencyservice:7000"
+      CART_SERVICE_ADDR: "cartservice:7070"
+      RECOMMENDATION_SERVICE_ADDR: "recommendationservice:8080"
+      CHECKOUT_SERVICE_ADDR: "checkoutservice:5050"
+      SHIPPING_SERVICE_ADDR: "shippingservice:50051"
+      AD_SERVICE_ADDR: "adservice:9555"
+      DISABLE_TRACING: "1"
+      DISABLE_PROFILER: "1"
+      SHOPPING_ASSISTANT_SERVICE_ADDR: "dummy:1234"
+
+  productcatalogservice:
+    replicas: 1
+    containerPort: 3550
+    service:
+      type: ClusterIP
+      port: 3550
+    probe:
+      http: false
+    resources:
+      requests:
+        cpu: "50m"
+        memory: "64Mi"
+      limits:
+        cpu: "150m"
+        memory: "128Mi"
+    env:
+      PORT: "3550"
+      DISABLE_TRACING: "1"
+      DISABLE_PROFILER: "1"
+
+  cartservice:
+    replicas: 1
+    containerPort: 7070
+    service:
+      type: ClusterIP
+      port: 7070
+    probe:
+      http: false
+    resources:
+      requests:
+        cpu: "75m"
+        memory: "64Mi"
+      limits:
+        cpu: "200m"
+        memory: "128Mi"
+    env:
+      REDIS_ADDR: "redis-cart:6379"
+      PORT: "7070"
+
+  currencyservice:
+    replicas: 1
+    containerPort: 7000
+    service:
+      type: ClusterIP
+      port: 7000
+    probe:
+      http: false
+    resources:
+      requests:
+        cpu: "50m"
+        memory: "64Mi"
+      limits:
+        cpu: "150m"
+        memory: "128Mi"
+    env:
+      PORT: "7000"
+      DISABLE_TRACING: "1"
+      DISABLE_PROFILER: "1"
+
+  paymentservice:
+    replicas: 1
+    containerPort: 50051
+    service:
+      type: ClusterIP
+      port: 50051
+    probe:
+      http: false
+    resources:
+      requests:
+        cpu: "50m"
+        memory: "64Mi"
+      limits:
+        cpu: "150m"
+        memory: "128Mi"
+    env:
+      PORT: "50051"
+      DISABLE_TRACING: "1"
+      DISABLE_PROFILER: "1"
+
+  shippingservice:
+    replicas: 1
+    containerPort: 50051
+    service:
+      type: ClusterIP
+      port: 50051
+    probe:
+      http: false
+    resources:
+      requests:
+        cpu: "50m"
+        memory: "64Mi"
+      limits:
+        cpu: "150m"
+        memory: "128Mi"
+    env:
+      PORT: "50051"
+      DISABLE_TRACING: "1"
+      DISABLE_PROFILER: "1"
+
+  emailservice:
+    replicas: 1
+    containerPort: 8080
+    service:
+      type: ClusterIP
+      port: 8080
+    probe:
+      http: false
+    resources:
+      requests:
+        cpu: "50m"
+        memory: "64Mi"
+      limits:
+        cpu: "150m"
+        memory: "128Mi"
+    env:
+      PORT: "8080"
+      DISABLE_TRACING: "1"
+      DISABLE_PROFILER: "1"
+
+  checkoutservice:
+    replicas: 1
+    containerPort: 5050
+    service:
+      type: ClusterIP
+      port: 5050
+    probe:
+      http: false
+    resources:
+      requests:
+        cpu: "50m"
+        memory: "64Mi"
+      limits:
+        cpu: "150m"
+        memory: "128Mi"
+    env:
+      PORT: "5050"
+      PRODUCT_CATALOG_SERVICE_ADDR: "productcatalogservice:3550"
+      SHIPPING_SERVICE_ADDR: "shippingservice:50051"
+      PAYMENT_SERVICE_ADDR: "paymentservice:50051"
+      EMAIL_SERVICE_ADDR: "emailservice:8080"
+      CURRENCY_SERVICE_ADDR: "currencyservice:7000"
+      CART_SERVICE_ADDR: "cartservice:7070"
+      DISABLE_TRACING: "1"
+      DISABLE_PROFILER: "1"
+
+  recommendationservice:
+    replicas: 1
+    containerPort: 8080
+    service:
+      type: ClusterIP
+      port: 8080
+    probe:
+      http: false
+    resources:
+      requests:
+        cpu: "50m"
+        memory: "220Mi"
+      limits:
+        cpu: "150m"
+        memory: "450Mi"
+    env:
+      PORT: "8080"
+      PRODUCT_CATALOG_SERVICE_ADDR: "productcatalogservice:3550"
+      DISABLE_TRACING: "1"
+      DISABLE_PROFILER: "1"
+
+  adservice:
+    replicas: 1
+    containerPort: 9555
+    service:
+      type: ClusterIP
+      port: 9555
+    probe:
+      http: false
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "180Mi"
+      limits:
+        cpu: "200m"
+        memory: "300Mi"
+    env:
+      PORT: "9555"
+      DISABLE_TRACING: "1"
+      DISABLE_PROFILER: "1"
+
+  loadgenerator:
+    replicas: 1
+    containerPort: null   # no port exposed
+    service: null         # no service needed
+    probe:
+      http: false
+    initContainer: true   # waits for frontend before starting
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "256Mi"
+      limits:
+        cpu: "200m"
+        memory: "512Mi"
+    env:
+      FRONTEND_ADDR: "frontend:80"
+      USERS: "10"

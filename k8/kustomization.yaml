@@ -1,0 +1,77 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - namespace/namespace.yml
+  - redis/deployment.yaml
+  - redis/service.yaml
+  - adservice/configmap.yml
+  - adservice/deployment.yml
+  - adservice/service.yml
+  - cartservice/configmap.yml
+  - cartservice/deployment.yml
+  - cartservice/service.yml
+  - checkoutservice/configmap.yml
+  - checkoutservice/deployment.yml
+  - checkoutservice/service.yml
+  - currencyservice/configmap.yml
+  - currencyservice/deployment.yml
+  - currencyservice/service.yml
+  - emailservice/configmap.yml
+  - emailservice/deployment.yml
+  - emailservice/service.yml
+  - frontend/configmap.yml
+  - frontend/deployment.yml
+  - frontend/service.yml
+  - loadgenerator/configmap.yml
+  - loadgenerator/deployment.yml
+  - paymentservice/configmap.yml
+  - paymentservice/deployment.yml
+  - paymentservice/service.yml
+  - productcatalogservice/configmap.yml
+  - productcatalogservice/deployment.yml
+  - productcatalogservice/service.yml
+  - recommendationservice/configmap.yml
+  - recommendationservice/deployment.yml
+  - recommendationservice/service.yml
+  - shippingservice/configmap.yml
+  - shippingservice/deployment.yml
+  - shippingservice/service.yml
+
+# ─── Change only this block to switch ACR registries ───────────────────────
+# newName = <your-acr-name>.azurecr.io/<service>
+# newTag  = image tag to deploy (e.g. latest, v2, a git SHA)
+images:
+  - name: frontend
+    newName: onlineboutiqueacr1.azurecr.io/frontend
+    newTag: v1
+  - name: productcatalogservice
+    newName: onlineboutiqueacr1.azurecr.io/productcatalogservice
+    newTag: v1
+  - name: cartservice
+    newName: onlineboutiqueacr1.azurecr.io/cartservice
+    newTag: v1
+  - name: currencyservice
+    newName: onlineboutiqueacr1.azurecr.io/currencyservice
+    newTag: v1
+  - name: paymentservice
+    newName: onlineboutiqueacr1.azurecr.io/paymentservice
+    newTag: v1
+  - name: shippingservice
+    newName: onlineboutiqueacr1.azurecr.io/shippingservice
+    newTag: v1
+  - name: emailservice
+    newName: onlineboutiqueacr1.azurecr.io/emailservice
+    newTag: v1
+  - name: checkoutservice
+    newName: onlineboutiqueacr1.azurecr.io/checkoutservice
+    newTag: v1
+  - name: recommendationservice
+    newName: onlineboutiqueacr1.azurecr.io/recommendationservice
+    newTag: v1
+  - name: adservice
+    newName: onlineboutiqueacr1.azurecr.io/adservice
+    newTag: v1
+  - name: loadgenerator
+    newName: onlineboutiqueacr1.azurecr.io/loadgenerator
+    newTag: v1

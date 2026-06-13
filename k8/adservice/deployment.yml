@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: adservice
+  namespace: online-boutique
+  labels:
+    app: adservice
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: adservice
+  template:
+    metadata:
+      labels:
+        app: adservice
+    spec:
+      imagePullSecrets:
+        - name: acr-secret
+      containers:
+        - name: adservice
+          image: adservice:v1
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 9555
+          envFrom:
+            - configMapRef:
+                name: adservice-config
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "180Mi"
+            limits:
+              cpu: "200m"
+              memory: "300Mi"
+          readinessProbe:
+            tcpSocket:
+              port: 9555
+            initialDelaySeconds: 20
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: 9555
+            initialDelaySeconds: 30
+            periodSeconds: 10

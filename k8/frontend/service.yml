@@ -6,7 +6,7 @@ metadata:
   labels:
     app: frontend
 spec:
-  type: ClusterIP           # internal only — Ingress sits in front
+  type: LoadBalancer
   selector:
     app: frontend           # find pods with this label
   ports:

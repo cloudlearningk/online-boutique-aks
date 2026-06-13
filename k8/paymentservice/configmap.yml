@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: paymentservice-config
+  namespace: online-boutique
+  labels:
+    app: paymentservice
+data:
+  PORT: "50051"
+  DISABLE_TRACING: "1"
+  DISABLE_PROFILER: "1"

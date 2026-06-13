@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: loadgenerator-config
+  namespace: online-boutique
+  labels:
+    app: loadgenerator
+data:
+  FRONTEND_ADDR: "frontend:80"
+  USERS: "10"
